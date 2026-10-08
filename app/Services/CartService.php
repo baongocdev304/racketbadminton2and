@@ -36,9 +36,13 @@ class CartService
     public function getProductIds(): array
     {
         if (Auth::check()) {
-            return CartItem::where('user_id', Auth::id())
+            $dbIds = CartItem::where('user_id', Auth::id())
                 ->pluck('product_id')
                 ->toArray();
+
+            if (!empty($dbIds)) {
+                return $dbIds;
+            }
         }
 
         return session('cart', []);

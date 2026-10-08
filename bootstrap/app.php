@@ -1,5 +1,8 @@
 <?php
 
+// Tắt thông báo Deprecated cho tương thích PHP 8.5+
+error_reporting(E_ALL & ~E_DEPRECATED);
+
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;

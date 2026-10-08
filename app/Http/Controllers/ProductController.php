@@ -114,19 +114,22 @@ class ProductController extends Controller
         $query = Product::with(['brand', 'primaryImage']);
 
         if (!empty($keyword)) {
-            $query->where(function ($q) use ($keyword) {
-                $q->where('name', 'ilike', "%{$keyword}%")
-                  ->orWhere('sku', 'ilike', "%{$keyword}%")
-                  ->orWhere('condition_note', 'ilike', "%{$keyword}%")
-                  ->orWhereHas('brand', function ($b) use ($keyword) {
-                      $b->where('name', 'ilike', "%{$keyword}%");
+            $likeOp = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+
+            $query->where(function ($q) use ($keyword, $likeOp) {
+                $q->where('name', $likeOp, "%{$keyword}%")
+                  ->orWhere('sku', $likeOp, "%{$keyword}%")
+                  ->orWhere('condition_note', $likeOp, "%{$keyword}%")
+                  ->orWhereHas('brand', function ($b) use ($keyword, $likeOp) {
+                      $b->where('name', $likeOp, "%{$keyword}%");
                   });
             });
         }
 
         $products = $query->paginate(12)->withQueryString();
         $pageTitle = "Kết quả tìm kiếm: \"{$keyword}\"";
+        $selectedBrand = null;
 
-        return view('products.index', compact('products', 'pageTitle', 'keyword'));
+        return view('products.index', compact('products', 'pageTitle', 'keyword', 'selectedBrand'));
     }
 }

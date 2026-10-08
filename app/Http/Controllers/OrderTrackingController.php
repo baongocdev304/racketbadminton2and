@@ -41,9 +41,10 @@ class OrderTrackingController extends Controller
             ->first();
 
         if (!$order) {
+            session()->now('error', 'Không tìm thấy đơn hàng nào khớp với thông tin đã nhập.');
             return view('orders.tracking', [
                 'order' => null,
-            ])->with('error', 'Không tìm thấy đơn hàng nào khớp với thông tin đã nhập.');
+            ]);
         }
 
         return view('orders.tracking', compact('order'));

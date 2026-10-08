@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin
+Disallow: /tai-khoan
+Allow: /
+
+Sitemap: /sitemap.xml

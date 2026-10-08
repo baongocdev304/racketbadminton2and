@@ -11,6 +11,8 @@ class OrderStatsOverview extends BaseWidget
 {
     protected static ?int $sort = 1;
 
+    protected static bool $isLazy = false;
+
     protected function getStats(): array
     {
         // 1. Tổng doanh thu từ các đơn hàng đã thanh toán hoặc đã hoàn tất
