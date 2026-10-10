@@ -20,15 +20,17 @@ class HomeController extends Controller
         // 1. Banner slider trang chủ
         $heroBanners = Banner::active('home_hero')->get();
 
-        // 2. Hàng mới về: Các cây vợt 2hand vừa cập bến, đang sẵn sàng bán
-        $newArrivals = Product::with(['brand', 'primaryImage'])
+        // 2. Hàng mới về: Các cây vợt 2hand đã duyệt, đang sẵn sàng bán
+        $newArrivals = Product::published()
+            ->with(['brand', 'primaryImage'])
             ->where('status', 'available')
             ->latest()
             ->limit(8)
             ->get();
 
-        // 3. Vợt xả kho thanh lý giá sốc (Clearance Sale)
-        $clearanceRackets = Product::with(['brand', 'primaryImage'])
+        // 3. Vợt xả kho thanh lý giá sốc (Clearance Sale - đã duyệt)
+        $clearanceRackets = Product::published()
+            ->with(['brand', 'primaryImage'])
             ->where('is_clearance', true)
             ->latest()
             ->limit(8)
@@ -36,13 +38,15 @@ class HomeController extends Controller
 
         // 4. Danh mục nổi bật & Thương hiệu
         $featuredCategories = Category::where('is_active', true)
-            ->withCount('products')
+            ->withCount(['products' => function ($q) {
+                $q->published();
+            }])
             ->take(3)
             ->get();
 
         $brands = Brand::where('is_active', true)
             ->withCount(['products' => function ($q) {
-                $q->where('status', 'available');
+                $q->published()->where('status', 'available');
             }])
             ->get();
 

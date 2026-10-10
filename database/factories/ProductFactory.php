@@ -152,6 +152,14 @@ class ProductFactory extends Factory
             'original_price'    => $originalPrice,
             'is_clearance'      => $isClearance,
             'status'            => $status,
+            'seller_id'         => null,
+            'approval_status'   => Product::APPROVAL_APPROVED,
+            'rejection_reason'  => null,
+            'submitted_at'      => null,
+            'reviewed_by'       => null,
+            'reviewed_at'       => null,
+            'seller_price'      => null,
+            'commission_rate'   => 10.00,
             'description'       => "<p>Cây vợt <strong>{$racketData['name']}</strong> mã định danh <code>{$sku}</code> là hàng 2hand nguyên bản chính hãng do shop tuyển chọn kỹ càng.</p><p><strong>Đặc điểm nổi bật:</strong> Khung vợt ứng dụng công nghệ trợ lực và vật liệu Graphite cao cấp. Vợt đã qua quy trình kiểm định cân chỉnh khung và kiểm tra nứt ngầm trước khi mở bán.</p><p><strong>Chính sách bảo hành:</strong> Bao đổi trả hoặc đền tiền 200% nếu phát hiện vợt hàn nhiệt hoặc hàng giả.</p>",
             'specifications'    => [
                 'Trọng lượng'     => "{$weight} (khoảng 80-88g)",
@@ -163,6 +171,54 @@ class ProductFactory extends Factory
                 'Phân hạng hàng'  => "Hạng {$grade} ({$percent}%)",
             ],
         ];
+    }
+
+    /**
+     * Trạng thái cây vợt do người bán ký gửi
+     */
+    public function consignment(\App\Models\User $seller, float $sellerPrice = 2000000): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'seller_id'       => $seller->id,
+            'seller_price'    => $sellerPrice,
+            'commission_rate' => 10.00,
+        ]);
+    }
+
+    /**
+     * Trạng thái tin đang chờ duyệt
+     */
+    public function pending(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'approval_status' => Product::APPROVAL_PENDING,
+            'submitted_at'    => now(),
+            'reviewed_by'     => null,
+            'reviewed_at'     => null,
+        ]);
+    }
+
+    /**
+     * Trạng thái tin nháp
+     */
+    public function draft(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'approval_status' => Product::APPROVAL_DRAFT,
+            'submitted_at'    => null,
+        ]);
+    }
+
+    /**
+     * Trạng thái tin bị từ chối
+     */
+    public function rejected(string $reason = 'Vợt có dấu hiệu hàn nhiệt hoặc hình ảnh mờ'): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'approval_status'  => Product::APPROVAL_REJECTED,
+            'rejection_reason' => $reason,
+            'reviewed_at'      => now(),
+        ]);
     }
 
     /**

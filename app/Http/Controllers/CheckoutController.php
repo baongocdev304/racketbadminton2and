@@ -30,11 +30,11 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('warning', 'Giỏ hàng của bạn đang trống. Vui lòng chọn cây vợt ưng ý trước khi thanh toán.');
         }
 
-        // Kiểm tra xem có cây vợt nào trong giỏ đã bị người khác mua không
-        $unavailableProducts = $products->filter(fn ($p) => $p->status !== 'available');
+        // Kiểm tra xem có cây vợt nào trong giỏ không khả dụng hoặc chưa duyệt không
+        $unavailableProducts = $products->filter(fn ($p) => $p->status !== 'available' || !$p->isApproved());
         if ($unavailableProducts->isNotEmpty()) {
             $names = $unavailableProducts->pluck('name')->join(', ');
-            return redirect()->route('cart.index')->with('error', "Rất tiếc! Cây vợt [{$names}] vừa có khách đặt trước. Vui lòng bỏ khỏi giỏ hàng.");
+            return redirect()->route('cart.index')->with('error', "Rất tiếc! Cây vợt [{$names}] hiện không còn khả dụng để đặt mua. Vui lòng bỏ khỏi giỏ hàng.");
         }
 
         $subtotal = $this->cartService->total();
@@ -69,18 +69,17 @@ class CheckoutController extends Controller
             $order = DB::transaction(function () use ($request, $productIds) {
                 
                 // 1. KHÓA TẤT CẢ SẢN PHẨM TRONG GIỎ ĐỂ KIỂM TRA ĐỘC BẢN CONCURRENCY
-                // Lệnh lockForUpdate() của PostgreSQL ngăn chặn việc 2 khách hàng cùng chốt 1 cây vợt độc bản
                 $lockedProducts = Product::whereIn('id', $productIds)
                     ->lockForUpdate()
                     ->get();
 
-                // 2. Kiểm tra tính khả dụng: Nếu cây vợt không còn 'available', lập tức rollback và thông báo
+                // 2. Kiểm tra tính khả dụng: Cây vợt phải available và đã duyệt (approved)
                 foreach ($productIds as $id) {
                     $item = $lockedProducts->firstWhere('id', $id);
 
-                    if (!$item || $item->status !== 'available') {
+                    if (!$item || $item->status !== 'available' || !$item->isApproved()) {
                         $name = $item ? $item->name : "Mã #{$id}";
-                        throw new \Exception("Rất tiếc! Cây vợt \"{$name}\" vừa được một khách hàng khác hoàn tất thanh toán trước bạn vài giây. Vì là hàng 2hand độc bản, đơn hàng không thể tạo trùng.");
+                        throw new \Exception("Rất tiếc! Cây vợt \"{$name}\" hiện không khả dụng để đặt mua hoặc đã có khách chốt trước bạn. Vì là hàng 2hand độc bản, đơn hàng không thể tạo trùng.");
                     }
                 }
 
@@ -115,12 +114,21 @@ class CheckoutController extends Controller
                 $newProductStatus = ($request->validated('payment_method') === 'banking') ? 'reserved' : 'sold';
 
                 foreach ($lockedProducts as $product) {
+                    $isConsignment = !is_null($product->seller_id);
+                    $rate = $isConsignment ? ($product->commission_rate ?? 10.0) : null;
+                    $commAmt = $isConsignment ? (int) round(($product->price * $rate) / 100) : null;
+                    $payoutAmt = $isConsignment ? (int) ($product->price - $commAmt) : null;
+
                     OrderItem::create([
-                        'order_id'     => $order->id,
-                        'product_id'   => $product->id,
-                        'product_name' => $product->name, // Snapshot tên sản phẩm
-                        'product_sku'  => $product->sku,  // Snapshot SKU
-                        'price'        => $product->price,// Snapshot giá chốt bán
+                        'order_id'              => $order->id,
+                        'product_id'            => $product->id,
+                        'product_name'          => $product->name,
+                        'product_sku'           => $product->sku,
+                        'price'                 => $product->price,
+                        'seller_payout_status'  => $isConsignment ? 'unpaid' : 'not_applicable',
+                        'commission_rate'       => $rate,
+                        'commission_amount'     => $commAmt,
+                        'seller_payout_amount'  => $payoutAmt,
                     ]);
 
                     // Cập nhật trạng thái cây vợt (không còn available nữa)
@@ -154,7 +162,7 @@ class CheckoutController extends Controller
         $vietQrUrl = null;
         if ($order->payment_method === 'banking') {
             $accountNumber = '0901234567';
-            $bankCode = 'MB'; // MB Bank
+            $bankCode = 'MB';
             $transferContent = urlencode($order->order_code . ' ' . $order->customer_phone);
             $vietQrUrl = "https://img.vietqr.io/image/{$bankCode}-{$accountNumber}-compact2.png?amount={$order->total_amount}&addInfo={$transferContent}&accountName=NGUYEN%20BAO%20NGOC";
         }

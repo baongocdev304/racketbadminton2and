@@ -37,4 +37,12 @@ class PageController extends Controller
     {
         return view('pages.racket-guide');
     }
+
+    /**
+     * Trang Điều khoản ký gửi vợt cầu lông 2Hand
+     */
+    public function consignmentTerms(): View
+    {
+        return view('pages.consignment-terms');
+    }
 }

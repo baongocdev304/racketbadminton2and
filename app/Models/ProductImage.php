@@ -30,6 +30,33 @@ class ProductImage extends Model
     ];
 
     /**
+     * Khi người bán thêm, sửa, xóa ảnh của tin đã duyệt -> Tự động chuyển sản phẩm về 'pending'
+     */
+    protected static function booted(): void
+    {
+        $handleImageChange = function (ProductImage $image) {
+            $user = auth()->user();
+            $product = $image->product;
+
+            if ($product && $product->isConsignment() && $product->approval_status === Product::APPROVAL_APPROVED) {
+                // Chỉ áp dụng khi người thao tác là người bán chính thức của cây vợt
+                if ($user && !$user->isAdmin() && $user->id === $product->seller_id) {
+                    $product->updateQuietly([
+                        'approval_status' => Product::APPROVAL_PENDING,
+                        'submitted_at'    => now(),
+                        'reviewed_by'     => null,
+                        'reviewed_at'     => null,
+                    ]);
+                }
+            }
+        };
+
+        static::created($handleImageChange);
+        static::updated($handleImageChange);
+        static::deleted($handleImageChange);
+    }
+
+    /**
      * Sản phẩm sở hữu bức ảnh này.
      */
     public function product(): BelongsTo

@@ -4,10 +4,13 @@ namespace App\Providers;
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Product;
+use App\Policies\ProductPolicy;
 use App\Services\CartService;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -31,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useTailwind();
 
+        // Đăng ký tường minh ProductPolicy
+        Gate::policy(Product::class, ProductPolicy::class);
+
         // Tự động gộp giỏ hàng từ Session vào Database khi người dùng đăng nhập
         Event::listen(Login::class, function (Login $event) use ($cartService) {
             $cartService->mergeSessionToDatabase($event->user);
@@ -42,7 +48,7 @@ class AppServiceProvider extends ServiceProvider
                 if (Schema::hasTable('brands') && Schema::hasTable('categories')) {
                     $globalBrands = Brand::where('is_active', true)
                         ->withCount(['products' => function ($query) {
-                            $query->where('status', 'available');
+                            $query->published()->where('status', 'available');
                         }])
                         ->orderBy('name')
                         ->get();

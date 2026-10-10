@@ -14,7 +14,7 @@ class SitemapController extends Controller
      */
     public function index(): Response
     {
-        $products = Product::where('status', 'available')->latest()->get();
+        $products = Product::published()->where('status', 'available')->latest()->get();
         $brands = Brand::where('is_active', true)->get();
         $posts = Post::published()->latest('published_at')->get();
 

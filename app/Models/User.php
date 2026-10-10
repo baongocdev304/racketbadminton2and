@@ -4,12 +4,14 @@ namespace App\Models;
 
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
     use HasFactory, Notifiable;
 
@@ -80,5 +82,29 @@ class User extends Authenticatable implements FilamentUser
     public function posts(): HasMany
     {
         return $this->hasMany(Post::class);
+    }
+
+    /**
+     * Danh sách các cây vợt do người dùng này ký gửi bán.
+     */
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class, 'seller_id');
+    }
+
+    /**
+     * Tài khoản ngân hàng nhận tiền thanh toán ký gửi.
+     */
+    public function payoutAccount(): HasOne
+    {
+        return $this->hasOne(SellerPayoutAccount::class);
+    }
+
+    /**
+     * Danh sách tài khoản ngân hàng nhận tiền thanh toán ký gửi.
+     */
+    public function payoutAccounts(): HasMany
+    {
+        return $this->hasMany(SellerPayoutAccount::class);
     }
 }

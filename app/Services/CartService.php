@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Auth;
 class CartService
 {
     /**
-     * Lấy danh sách toàn bộ các cây vợt trong giỏ hàng hiện tại (kèm thông tin ảnh và thương hiệu)
+     * Lấy danh sách toàn bộ các cây vợt trong giỏ hàng hiện tại (chỉ lấy các tin đã approved/published)
      *
      * @return Collection<int, Product>
      */
@@ -23,7 +23,8 @@ class CartService
             return new Collection();
         }
 
-        return Product::with(['brand', 'primaryImage'])
+        return Product::published()
+            ->with(['brand', 'primaryImage'])
             ->whereIn('id', $productIds)
             ->get();
     }
@@ -49,13 +50,13 @@ class CartService
     }
 
     /**
-     * Thêm cây vợt vào giỏ hàng (kiểm tra trạng thái available và đảm bảo độc bản không trùng)
+     * Thêm cây vợt vào giỏ hàng (bắt buộc phải published và status available)
      *
      * @throws \Exception
      */
     public function add(int $productId): Product
     {
-        $product = Product::with(['brand', 'primaryImage'])->findOrFail($productId);
+        $product = Product::published()->with(['brand', 'primaryImage'])->findOrFail($productId);
 
         // Kiểm tra trạng thái vợt 2hand
         if ($product->status !== 'available') {
@@ -130,8 +131,9 @@ class CartService
         $sessionProductIds = session('cart', []);
 
         if (!empty($sessionProductIds)) {
-            // Lấy danh sách sản phẩm còn available để lưu vào database
-            $validProducts = Product::whereIn('id', $sessionProductIds)
+            // Lấy danh sách sản phẩm published và còn available để lưu vào database
+            $validProducts = Product::published()
+                ->whereIn('id', $sessionProductIds)
                 ->where('status', 'available')
                 ->pluck('id');
 

@@ -11,11 +11,11 @@ use Illuminate\View\View;
 class ProductController extends Controller
 {
     /**
-     * Danh sách sản phẩm với bộ lọc chuyên sâu và sắp xếp
+     * Danh sách sản phẩm với bộ lọc chuyên sâu và sắp xếp (Chỉ hiển thị tin đã duyệt published)
      */
     public function index(Request $request): View
     {
-        $query = Product::with(['brand', 'primaryImage']);
+        $query = Product::published()->with(['brand', 'primaryImage']);
 
         // 1. Lọc theo thương hiệu
         if ($request->filled('brand')) {
@@ -85,13 +85,23 @@ class ProductController extends Controller
 
     /**
      * Trang chi tiết cây vợt độc bản: /vot/{slug}.html
+     * Tin không published thì trả 404 (trừ chủ tin và admin)
      */
     public function show(string $slug): View
     {
         $product = Product::with(['brand', 'category', 'images'])->where('slug', $slug)->firstOrFail();
 
-        // Sản phẩm liên quan cùng thương hiệu hoặc cùng tầm giá
-        $relatedProducts = Product::with(['brand', 'primaryImage'])
+        // Kiểm tra quyền xem tin: Tin chưa duyệt thì trả 404 trừ khi là chủ tin hoặc admin
+        $user = auth()->user();
+        $canViewUnpublished = $user && ($user->isAdmin() || $user->id === $product->seller_id);
+
+        if (!$product->isApproved() && !$canViewUnpublished) {
+            abort(404, 'Sản phẩm đang được kiểm duyệt hoặc không khả dụng.');
+        }
+
+        // Sản phẩm liên quan cùng thương hiệu hoặc cùng tầm giá (bắt buộc đã published)
+        $relatedProducts = Product::published()
+            ->with(['brand', 'primaryImage'])
             ->where('id', '!=', $product->id)
             ->where(function ($q) use ($product) {
                 $q->where('brand_id', $product->brand_id)
@@ -105,13 +115,13 @@ class ProductController extends Controller
     }
 
     /**
-     * Tìm kiếm sản phẩm theo từ khóa
+     * Tìm kiếm sản phẩm theo từ khóa (Chỉ tìm kiếm trong các tin đã duyệt published)
      */
     public function search(Request $request): View
     {
         $keyword = trim((string) $request->query('q', ''));
 
-        $query = Product::with(['brand', 'primaryImage']);
+        $query = Product::published()->with(['brand', 'primaryImage']);
 
         if (!empty($keyword)) {
             $likeOp = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';

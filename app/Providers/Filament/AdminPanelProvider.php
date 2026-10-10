@@ -43,6 +43,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
                 OrderStatsOverview::class,
+                \App\Filament\Widgets\ConsignmentStatsWidget::class,
             ])
             ->middleware([
                 EncryptCookies::class,

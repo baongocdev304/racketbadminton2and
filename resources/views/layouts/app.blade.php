@@ -110,12 +110,33 @@
                             <span>Chào, {{ Str::words(Auth::user()->name, 2, '') }}</span>
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </button>
-                        <div x-show="userMenu" x-cloak class="absolute right-0 mt-2 w-48 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-100 py-1.5 z-50 text-xs">
-                            <a href="{{ route('customer.orders.index') }}" class="block px-4 py-2 hover:bg-slate-50 font-medium">Lịch sử đơn hàng</a>
+                        <div x-show="userMenu" x-cloak class="absolute right-0 mt-2 w-52 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 text-xs">
+                            <div class="px-4 py-2 border-b border-slate-100 text-[11px] text-slate-500 font-medium">
+                                Tài khoản: <strong class="text-slate-900 block truncate">{{ Auth::user()->name }}</strong>
+                            </div>
+                            <div class="py-1">
+                                <a href="{{ route('seller.products.create') }}" class="block px-4 py-2 hover:bg-brand-50 text-brand-600 font-extrabold flex items-center gap-1.5">
+                                    <span>🏸</span> Đăng bán vợt ký gửi
+                                </a>
+                                <a href="{{ route('seller.products.index') }}" class="block px-4 py-2 hover:bg-slate-50 font-medium flex items-center gap-1.5">
+                                    <span>📋</span> Tin đăng của tôi
+                                </a>
+                                <a href="{{ route('seller.revenue.index') }}" class="block px-4 py-2 hover:bg-slate-50 font-medium flex items-center gap-1.5 text-emerald-700">
+                                    <span>💰</span> Doanh thu của tôi
+                                </a>
+                                <a href="{{ route('seller.payout.edit') }}" class="block px-4 py-2 hover:bg-slate-50 font-medium flex items-center gap-1.5">
+                                    <span>💳</span> Tài khoản nhận tiền
+                                </a>
+                                <a href="{{ route('customer.orders.index') }}" class="block px-4 py-2 hover:bg-slate-50 font-medium flex items-center gap-1.5">
+                                    <span>📦</span> Lịch sử mua hàng
+                                </a>
+                            </div>
                             @if(Auth::user()->isAdmin())
-                                <a href="/admin" class="block px-4 py-2 hover:bg-slate-50 font-bold text-brand-600">Trang quản trị (Admin)</a>
+                                <div class="border-t border-slate-100 py-1">
+                                    <a href="/admin" class="block px-4 py-2 hover:bg-slate-50 font-bold text-brand-600">Trang quản trị (Admin)</a>
+                                </div>
                             @endif
-                            <form action="{{ route('logout') }}" method="POST" class="border-t border-slate-100">
+                            <form action="{{ route('logout') }}" method="POST" class="border-t border-slate-100 pt-1">
                                 @csrf
                                 <button type="submit" class="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 font-medium">Đăng xuất</button>
                             </form>
@@ -183,6 +204,12 @@
                             <div class="font-bold text-slate-900">Bao Test 7 Ngày</div>
                         </div>
                     </div>
+
+                    <!-- Seller Post Racket Button -->
+                    <a href="{{ route('seller.products.create') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition-all border border-amber-200 shadow-sm">
+                        <span>🏸</span>
+                        <span>Đăng Bán Vợt</span>
+                    </a>
 
                     <!-- Cart Button with Dynamic Badge Count -->
                     <a href="{{ route('cart.index') }}" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-800 hover:text-brand-600 transition-colors relative group">
@@ -288,6 +315,11 @@
                         <!-- GIỚI THIỆU & CHÍNH SÁCH -->
                         <a href="{{ route('pages.about') }}" class="px-4 py-3 font-semibold hover:bg-slate-800 transition-colors {{ request()->routeIs('pages.about') ? 'text-amber-400' : '' }}">
                             Về Chúng Tôi
+                        </a>
+
+                        <!-- ĐIỀU KHOẢN KÝ GỬI -->
+                        <a href="{{ route('pages.consignment-terms') }}" class="px-4 py-3 font-semibold hover:bg-slate-800 transition-colors {{ request()->routeIs('pages.consignment-terms') ? 'text-amber-400' : '' }}">
+                            Điều Khoản Ký Gửi
                         </a>
                     </div>
 
@@ -515,6 +547,7 @@
                         <li><a href="{{ route('pages.return-policy') }}" class="hover:text-amber-400 transition-colors">Chính sách bao test sân 7 ngày (1 đổi 1)</a></li>
                         <li><a href="{{ route('pages.buying-guide') }}" class="hover:text-amber-400 transition-colors">Hướng dẫn mua hàng & Đồng kiểm COD</a></li>
                         <li><a href="{{ route('pages.racket-guide') }}" class="hover:text-amber-400 transition-colors">Hướng dẫn chọn vợt theo thông số 3U/4U</a></li>
+                        <li><a href="{{ route('pages.consignment-terms') }}" class="text-emerald-400 font-semibold hover:underline">Điều khoản & Biểu phí ký gửi vợt</a></li>
                         <li><a href="{{ route('orders.tracking') }}" class="text-amber-400 font-semibold hover:underline">&rarr; Tra cứu tiến độ đơn hàng</a></li>
                         <li><a href="{{ route('sitemap') }}" class="hover:text-white transition-colors">Sơ đồ trang web (Sitemap XML)</a></li>
                     </ul>
