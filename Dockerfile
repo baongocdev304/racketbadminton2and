@@ -1,4 +1,4 @@
-FROM php:8.2-apache
+FROM php:8.4-apache
 
 # Install system dependencies and PHP extensions required by Laravel 11, Filament 3, PostgreSQL, and WebP/GD
 RUN apt-get update && apt-get install -y --no-install-recommends \
