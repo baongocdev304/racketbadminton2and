@@ -182,6 +182,19 @@ class ProductFactory extends Factory
             'seller_id'       => $seller->id,
             'seller_price'    => $sellerPrice,
             'commission_rate' => 10.00,
+            'status'          => 'available',
+        ]);
+    }
+
+    /**
+     * Trạng thái tin đã được duyệt
+     */
+    public function approved(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'approval_status'  => Product::APPROVAL_APPROVED,
+            'rejection_reason' => null,
+            'reviewed_at'      => now(),
         ]);
     }
 
@@ -195,6 +208,18 @@ class ProductFactory extends Factory
             'submitted_at'    => now(),
             'reviewed_by'     => null,
             'reviewed_at'     => null,
+        ]);
+    }
+
+    /**
+     * Trạng thái tin cần chỉnh sửa
+     */
+    public function needsChanges(string $reason = 'Ảnh góc 12h bị mờ, vui lòng chụp bổ sung.'): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'approval_status'  => Product::APPROVAL_NEEDS_CHANGES,
+            'rejection_reason' => $reason,
+            'reviewed_at'      => now(),
         ]);
     }
 
@@ -218,6 +243,49 @@ class ProductFactory extends Factory
             'approval_status'  => Product::APPROVAL_REJECTED,
             'rejection_reason' => $reason,
             'reviewed_at'      => now(),
+        ]);
+    }
+
+    /**
+     * Trạng thái kho: Có sẵn (Available)
+     */
+    public function available(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => 'available',
+        ]);
+    }
+
+    /**
+     * Trạng thái kho: Đang giữ chỗ (Reserved)
+     */
+    public function reserved(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => 'reserved',
+        ]);
+    }
+
+    /**
+     * Trạng thái kho: Đã bán (Sold)
+     */
+    public function sold(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => 'sold',
+        ]);
+    }
+
+    /**
+     * Hàng của Shop tự nhập bán (seller_id = null)
+     */
+    public function shop(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'seller_id'       => null,
+            'seller_price'    => null,
+            'commission_rate' => 0.00,
+            'approval_status' => Product::APPROVAL_APPROVED,
         ]);
     }
 

@@ -36,4 +36,27 @@ class UserFactory extends Factory
             'role' => 'admin',
         ]);
     }
+
+    public function customer(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => 'customer',
+        ]);
+    }
+
+    public function seller(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role'              => 'customer',
+            'phone'             => '09' . fake()->numerify('########'),
+            'email_verified_at' => now(),
+        ]);
+    }
+
+    public function unverified(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'email_verified_at' => null,
+        ]);
+    }
 }

@@ -32,6 +32,7 @@ Route::get('/tim-kiem', [ProductController::class, 'search'])->name('products.se
 
 // 3. Danh mục & SEO Friendly URLs cho thương hiệu
 Route::get('/vot-cau-long.html', [ProductController::class, 'index'])->name('products.index');
+Route::get('/danh-sach', [ProductController::class, 'index']);
 Route::get('/vot-cau-long-{brand_slug}.html', [ProductController::class, 'brandRackets'])->name('products.brand');
 
 // 4. Chi tiết cây vợt độc bản: /vot/{slug}.html

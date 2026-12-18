@@ -47,4 +47,83 @@ class OrderFactory extends Factory
             'customer_phone' => $user->phone ?? '0912345678',
         ]);
     }
+
+    public function pending(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status'         => Order::STATUS_PENDING,
+            'payment_status' => 'unpaid',
+        ]);
+    }
+
+    public function confirmed(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => Order::STATUS_CONFIRMED,
+        ]);
+    }
+
+    public function sellerShipping(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => Order::STATUS_SELLER_SHIPPING,
+        ]);
+    }
+
+    public function receivedAtShop(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => Order::STATUS_RECEIVED_AT_SHOP,
+        ]);
+    }
+
+    public function inspected(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => Order::STATUS_INSPECTED,
+        ]);
+    }
+
+    public function shipping(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => Order::STATUS_SHIPPING,
+        ]);
+    }
+
+    public function completed(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status'         => Order::STATUS_COMPLETED,
+            'payment_status' => 'paid',
+        ]);
+    }
+
+    public function cancelled(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => Order::STATUS_CANCELLED,
+        ]);
+    }
+
+    public function returned(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => Order::STATUS_RETURNED,
+        ]);
+    }
+
+    public function paid(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'payment_status' => 'paid',
+        ]);
+    }
+
+    public function unpaid(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'payment_status' => 'unpaid',
+        ]);
+    }
 }

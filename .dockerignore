@@ -1,0 +1,15 @@
+.git
+.env
+.env.testing
+node_modules
+vendor
+tests
+coverage
+family-bridge
+*.docx
+.DS_Store
+.phpunit.result.cache
+storage/logs/*.log
+storage/framework/views/*.php
+storage/framework/cache/data/*
+storage/framework/sessions/*
