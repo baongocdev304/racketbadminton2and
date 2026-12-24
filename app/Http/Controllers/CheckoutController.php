@@ -34,7 +34,13 @@ class CheckoutController extends Controller
         $unavailableProducts = $products->filter(fn ($p) => $p->status !== 'available' || !$p->isApproved());
         if ($unavailableProducts->isNotEmpty()) {
             $names = $unavailableProducts->pluck('name')->join(', ');
-            return redirect()->route('cart.index')->with('error', "Rất tiếc! Cây vợt [{$names}] hiện không còn khả dụng để đặt mua. Vui lòng bỏ khỏi giỏ hàng.");
+
+            // Tự động loại các cây vợt không còn khả dụng khỏi giỏ hàng
+            foreach ($unavailableProducts as $unavailable) {
+                $this->cartService->remove($unavailable->id);
+            }
+
+            return redirect()->route('cart.index')->with('error', "Rất tiếc! Cây vợt [{$names}] hiện không còn khả dụng nên đã được tự động loại khỏi giỏ hàng.");
         }
 
         $subtotal = $this->cartService->total();

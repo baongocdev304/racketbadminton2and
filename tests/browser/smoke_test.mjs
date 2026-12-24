@@ -88,6 +88,14 @@ export async function runSmokeTests(viewport = { width: 1440, height: 900 }, mod
     }
   });
 
+  // Slug sản phẩm thay đổi mỗi lần seed -> lấy động từ trang danh sách
+  const detailItem = PUBLIC_PAGES.find(p => p.name === 'Product Detail');
+  if (detailItem) {
+    await page.goto(BASE_URL + '/vot-cau-long.html', { waitUntil: 'domcontentloaded' });
+    const href = await page.$eval('a[href*="/vot/"][href$=".html"]', a => a.getAttribute('href')).catch(() => null);
+    if (href) detailItem.path = new URL(href, BASE_URL).pathname;
+  }
+
   // 1. PUBLIC PAGES
   console.log(`--- [1/2] TESTING ${PUBLIC_PAGES.length} PUBLIC PAGES ---`);
   for (const item of PUBLIC_PAGES) {
@@ -157,7 +165,7 @@ export async function runSmokeTests(viewport = { width: 1440, height: 900 }, mod
   console.log(`  Logging into Filament Admin (/admin/login)...`);
   await page.goto(BASE_URL + '/admin/login', { waitUntil: 'domcontentloaded' });
   await page.fill('input[type="email"]', 'admin@racket2hand.vn');
-  await page.fill('input[type="password"]', 'password123');
+  await page.fill('input[type="password"]', process.env.ADMIN_PASSWORD || 'Admin@123456');
   await page.click('button[type="submit"]');
   await page.waitForURL('**/admin', { timeout: 15000 });
   await page.waitForTimeout(500);

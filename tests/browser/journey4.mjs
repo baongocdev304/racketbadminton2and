@@ -147,7 +147,7 @@ export async function runJourney4(viewport = { width: 1440, height: 900 }, mode 
     // Login admin
     await adminPage.goto(BASE_URL + '/admin/login', { waitUntil: 'domcontentloaded' });
     await adminPage.fill('input[type="email"]', 'admin@racket2hand.vn');
-    await adminPage.fill('input[type="password"]', 'password123');
+    await adminPage.fill('input[type="password"]', process.env.ADMIN_PASSWORD || 'Admin@123456');
     await adminPage.click('button[type="submit"]');
     await adminPage.waitForURL('**/admin', { timeout: 15000 });
 

@@ -147,7 +147,7 @@ class PayoutResource extends Resource
 
                 SelectFilter::make('seller_id')
                     ->label('Lọc theo người bán')
-                    ->options(fn () => User::has('sellerProducts')->pluck('name', 'id')->toArray())
+                    ->options(fn () => User::has('products')->pluck('name', 'id')->toArray())
                     ->searchable(),
             ])
             ->headerActions([

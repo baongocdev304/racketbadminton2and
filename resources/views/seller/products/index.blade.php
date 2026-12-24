@@ -135,7 +135,7 @@
                                             </div>
 
                                             <!-- Alert hiển thị lý do từ chối hoặc yêu cầu sửa -->
-                                            @if($p->rejection_reason && in_array($p->approval_status, [Product::APPROVAL_NEEDS_CHANGES, Product::APPROVAL_REJECTED]))
+                                            @if($p->rejection_reason && in_array($p->approval_status, [\App\Models\Product::APPROVAL_NEEDS_CHANGES, \App\Models\Product::APPROVAL_REJECTED]))
                                                 <div class="mt-2 p-2 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] max-w-md">
                                                     <strong class="font-bold">Góp ý từ Admin:</strong> {{ $p->rejection_reason }}
                                                 </div>
@@ -170,22 +170,22 @@
                                             <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
                                             Đã bán thành công
                                         </span>
-                                    @elseif($p->approval_status === Product::APPROVAL_PENDING)
+                                    @elseif($p->approval_status === \App\Models\Product::APPROVAL_PENDING)
                                         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                                             Chờ duyệt
                                         </span>
-                                    @elseif($p->approval_status === Product::APPROVAL_APPROVED)
+                                    @elseif($p->approval_status === \App\Models\Product::APPROVAL_APPROVED)
                                         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                             Đang mở bán
                                         </span>
-                                    @elseif($p->approval_status === Product::APPROVAL_NEEDS_CHANGES)
+                                    @elseif($p->approval_status === \App\Models\Product::APPROVAL_NEEDS_CHANGES)
                                         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
                                             <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
                                             Cần chỉnh sửa
                                         </span>
-                                    @elseif($p->approval_status === Product::APPROVAL_REJECTED)
+                                    @elseif($p->approval_status === \App\Models\Product::APPROVAL_REJECTED)
                                         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">
                                             <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
                                             Bị từ chối

@@ -15,7 +15,7 @@ async function main() {
 
   await page.goto('http://127.0.0.1:8000/admin/login');
   await page.fill('input[type="email"]', 'admin@racket2hand.vn');
-  await page.fill('input[type="password"]', 'password123');
+  await page.fill('input[type="password"]', process.env.ADMIN_PASSWORD || 'Admin@123456');
   await page.click('button[type="submit"]');
   await page.waitForURL('**/admin');
   await page.waitForTimeout(1000);

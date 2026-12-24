@@ -121,7 +121,7 @@ export async function runJourney2(viewport = { width: 1440, height: 900 }, mode 
 
     await adminPage.goto(BASE_URL + '/admin/login', { waitUntil: 'domcontentloaded' });
     await adminPage.fill('input[type="email"]', 'admin@racket2hand.vn');
-    await adminPage.fill('input[type="password"]', 'password123');
+    await adminPage.fill('input[type="password"]', process.env.ADMIN_PASSWORD || 'Admin@123456');
     await adminPage.click('button[type="submit"]');
     await adminPage.waitForURL('**/admin', { timeout: 15000 });
 
@@ -233,7 +233,7 @@ export async function runJourney2(viewport = { width: 1440, height: 900 }, mode 
     // --- BƯỚC 6: GIẢ LẬP QUA NGÀY HẾT HẠN ĐỔI TRẢ -> PAYOUT THÀNH PAYABLE ---
     console.log(`[J2.10] Giả lập qua thời hạn đổi trả 7 ngày -> chuyển payout sang payable...`);
     runLaravel(`
-      $payout = App\\Models\\SellerPayout::whereHas('orderItem', function ($q) use ($orderId) {
+      $payout = App\\Models\\SellerPayout::whereHas('orderItem', function ($q) {
         $q->where('order_id', ${orderId});
       })->first();
       if ($payout) {
@@ -247,7 +247,7 @@ export async function runJourney2(viewport = { width: 1440, height: 900 }, mode 
     // --- BƯỚC 7: ADMIN ĐÁNH DẤU ĐÃ TRẢ TIỀN ---
     console.log(`[J2.11] Admin đánh dấu đã chuyển tiền cho người bán...`);
     runLaravel(`
-      $payout = App\\Models\\SellerPayout::whereHas('orderItem', function ($q) use ($orderId) {
+      $payout = App\\Models\\SellerPayout::whereHas('orderItem', function ($q) {
         $q->where('order_id', ${orderId});
       })->first();
       if ($payout) {
