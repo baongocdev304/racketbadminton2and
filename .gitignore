@@ -15,3 +15,4 @@
 .env.testing
 /vendor
 /storage/framework/testing
+/tests/screenshots
